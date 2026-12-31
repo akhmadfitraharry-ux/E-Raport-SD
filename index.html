@@ -446,12 +446,16 @@
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+GRANT ALL ON TABLE public.eraport_data TO authenticated;
+GRANT ALL ON TABLE public.eraport_data TO anon;
+
 ALTER TABLE public.eraport_data ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Guru hanya bisa akses datanya sendiri" ON public.eraport_data;
 CREATE POLICY "Guru hanya bisa akses datanya sendiri"
   ON public.eraport_data
   FOR ALL
+  TO authenticated
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);</pre>
         </div>
@@ -1104,7 +1108,7 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
           </div>
         </div>
 
-<div class="grid grid-cols-2 text-center mt-8 text-[11px]">
+        <div class="grid grid-cols-2 text-center mt-8 text-[11px]">
           <div>
             <p>Mengetahui,</p>
             <p>Orang Tua / Wali</p>
@@ -1126,6 +1130,7 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
           <p class="font-bold underline">${s.kepsek}</p>
           <p>NIP. ${s.nipKepsek || '-'}</p>
         </div>
+      </div>`;
     }
 
     // STUDENTS & SCHOOL
