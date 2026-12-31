@@ -353,18 +353,34 @@
             </div>
           </div>
 
-          <!-- Daftar Murid -->
-          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-            <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
-              <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-users text-indigo-600"></i> Data Murid (<span id="studentCount">0</span>)
-              </h2>
-              <button onclick="addStudent()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-plus"></i> Tambah Murid
-              </button>
+          <!-- Kolom Kanan: Daftar Murid + Ekskul & Catatan Wali Kelas -->
+          <div class="lg:col-span-2 space-y-4">
+            <!-- Daftar Murid -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
+                <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                  <i class="fa-solid fa-users text-indigo-600"></i> Data Murid (<span id="studentCount">0</span>)
+                </h2>
+                <button onclick="addStudent()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-plus"></i> Tambah Murid
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse" id="studentsTable"></table>
+              </div>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left border-collapse" id="studentsTable"></table>
+
+            <!-- Input Predikat Ekstrakurikuler & Catatan Wali Kelas -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/50">
+                <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                  <i class="fa-solid fa-futbol text-emerald-600"></i> Nilai Ekstrakurikuler & Catatan Wali Kelas
+                </h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">Pilih predikat untuk tiap kegiatan ekstrakurikuler dan tulis catatan wali kelas yang akan muncul di Rapor A4.</p>
+              </div>
+              <div class="overflow-x-auto spreadsheet-wrap">
+                <table class="w-full text-xs text-left border-collapse" id="ekskulCatatanTable"></table>
+              </div>
             </div>
           </div>
         </div>
@@ -855,7 +871,7 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
       if (tabId === 'dashboard') renderDashboard();
       if (tabId === 'nilai') renderSpreadsheet();
       if (tabId === 'rapor') renderRaporPreview();
-      if (tabId === 'siswa') renderStudentsTable();
+      if (tabId === 'siswa') { renderStudentsTable(); renderEkskulCatatanTable(); }
       if (tabId === 'mapel') renderMapelEkskul();
     }
 
@@ -864,6 +880,7 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
       renderDashboard();
       renderSpreadsheet();
       renderStudentsTable();
+      renderEkskulCatatanTable();
       renderMapelEkskul();
       renderRaporPreview();
     }
@@ -1197,6 +1214,49 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
       document.getElementById('studentsTable').innerHTML = html;
     }
 
+    function renderEkskulCatatanTable() {
+      const table = document.getElementById('ekskulCatatanTable');
+      if (!table) return;
+      const preds = ['-', 'Sangat Baik', 'Baik', 'Cukup', 'Perlu Bimbingan'];
+
+      let html = `<thead><tr class="bg-slate-100 text-slate-600 border-b">
+        <th class="px-3 py-2 text-center w-10">No</th>
+        <th class="px-3 py-2 min-w-[160px]">Nama Murid</th>`;
+      state.ekskulList.forEach(ek => {
+        html += `<th class="px-2 py-2 min-w-[120px] whitespace-nowrap">${ek}</th>`;
+      });
+      html += `<th class="px-3 py-2 min-w-[240px]">Catatan Wali Kelas</th></tr></thead><tbody class="divide-y divide-slate-100">`;
+
+      state.students.forEach((st, idx) => {
+        html += `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 text-center text-slate-400">${idx + 1}</td>
+          <td class="px-3 py-2 font-semibold text-slate-800 whitespace-nowrap">${st.name}</td>`;
+        state.ekskulList.forEach(ek => {
+          const cur = st.ekskul?.[ek] || '-';
+          html += `<td class="p-1">
+            <select onchange="editStudentEkskul('${st.id}','${ek.replace(/'/g, "\\'")}',this.value)" class="w-full px-2 py-1 border border-slate-200 rounded-lg text-xs outline-none focus:border-emerald-500 bg-white">
+              ${preds.map(p => `<option value="${p}" ${cur === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </td>`;
+        });
+        html += `<td class="p-1">
+          <input type="text" value="${(st.catatan || '').replace(/"/g, '&quot;')}" onchange="editStudent('${st.id}','catatan',this.value)" placeholder="Tulis catatan wali kelas..." class="w-full px-2.5 py-1 border border-slate-200 rounded-lg text-xs outline-none focus:border-blue-500" />
+        </td></tr>`;
+      });
+      html += '</tbody>';
+      table.innerHTML = html;
+    }
+
+    function editStudentEkskul(studentId, ekskulName, val) {
+      const st = state.students.find(s => s.id === studentId);
+      if (!st) return;
+      if (!st.ekskul) st.ekskul = {};
+      if (val === '-' || val === '') delete st.ekskul[ekskulName];
+      else st.ekskul[ekskulName] = val;
+      scheduleSave();
+      renderRaporPreview();
+    }
+
     function addStudent() {
       const id = 's' + Date.now();
       state.students.push({ id, nis: '', nisn: '', name: 'Murid Baru', gender: 'L', sakit: 0, izin: 0, alpha: 0, ekskul: {}, catatan: '' });
@@ -1210,6 +1270,7 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
       st[field] = val;
       scheduleSave();
       populateDropdowns();
+      renderEkskulCatatanTable();
     }
 
     function deleteStudent(id) {
@@ -1258,9 +1319,9 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
       state.subjects = state.subjects.filter(s => s.id !== id);
       scheduleSave(); renderAll();
     }
-    function addEkskul() { state.ekskulList.push('Ekskul Baru'); scheduleSave(); renderMapelEkskul(); }
-    function editEkskul(idx, val) { state.ekskulList[idx] = val; scheduleSave(); }
-    function deleteEkskul(idx) { state.ekskulList.splice(idx, 1); scheduleSave(); renderMapelEkskul(); }
+    function addEkskul() { state.ekskulList.push('Ekskul Baru'); scheduleSave(); renderMapelEkskul(); renderEkskulCatatanTable(); }
+    function editEkskul(idx, val) { state.ekskulList[idx] = val; scheduleSave(); renderEkskulCatatanTable(); }
+    function deleteEkskul(idx) { state.ekskulList.splice(idx, 1); scheduleSave(); renderMapelEkskul(); renderEkskulCatatanTable(); }
 
     // DATA HELPERS
     function loadSampleData() {
