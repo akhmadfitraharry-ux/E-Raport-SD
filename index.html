@@ -376,7 +376,7 @@
                 <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
                   <i class="fa-solid fa-futbol text-emerald-600"></i> Nilai Ekstrakurikuler & Catatan Wali Kelas
                 </h2>
-                <p class="text-[11px] text-slate-500 mt-0.5">Pilih predikat untuk tiap kegiatan ekstrakurikuler dan tulis catatan wali kelas yang akan muncul di Rapor A4.</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Pilih predikat untuk tiap kegiatan ekstrakurikuler dan tulis catatan wali kelas. Hanya ekskul yang dipilih yang akan tampil di Rapor A4.</p>
               </div>
               <div class="overflow-x-auto spreadsheet-wrap">
                 <table class="w-full text-xs text-left border-collapse" id="ekskulCatatanTable"></table>
@@ -1050,15 +1050,25 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
         </tr>`;
       });
 
+      // Hanya tampilkan ekstrakurikuler yang dipilih predikatnya (bukan '-' / kosong)
+      const selectedEkskul = state.ekskulList
+        .map(ek => ({ name: ek, pred: st.ekskul?.[ek] }))
+        .filter(item => item.pred && item.pred !== '-');
+
       let ekskulRows = '';
-      state.ekskulList.forEach((ek, idx) => {
-        const pred = st.ekskul?.[ek] || '-';
-        ekskulRows += `<tr>
-          <td class="border border-slate-800 px-2 py-1 text-center">${idx + 1}</td>
-          <td class="border border-slate-800 px-2.5 py-1">${ek}</td>
-          <td class="border border-slate-800 px-2.5 py-1 text-center">${pred}</td>
+      if (selectedEkskul.length > 0) {
+        selectedEkskul.forEach((item, idx) => {
+          ekskulRows += `<tr>
+            <td class="border border-slate-800 px-2 py-1 text-center">${idx + 1}</td>
+            <td class="border border-slate-800 px-2.5 py-1">${item.name}</td>
+            <td class="border border-slate-800 px-2.5 py-1 text-center">${item.pred}</td>
+          </tr>`;
+        });
+      } else {
+        ekskulRows = `<tr>
+          <td class="border border-slate-800 px-2.5 py-1.5 text-center text-slate-500" colspan="3">Tidak ada kegiatan ekstrakurikuler yang diikuti</td>
         </tr>`;
-      });
+      }
 
       container.innerHTML = `
       <div class="rapor-sheet bg-white w-[210mm] min-h-[297mm] p-[16mm] shadow-xl border border-slate-200 text-slate-900 text-[12px] leading-relaxed">
