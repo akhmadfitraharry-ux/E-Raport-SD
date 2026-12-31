@@ -1104,19 +1104,12 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
           </div>
         </div>
 
-        <div class="grid grid-cols-3 text-center mt-8 text-[11px]">
+<div class="grid grid-cols-2 text-center mt-8 text-[11px]">
           <div>
             <p>Mengetahui,</p>
             <p>Orang Tua / Wali</p>
             <div class="h-16"></div>
             <p class="font-bold underline">( .............................. )</p>
-          </div>
-          <div>
-            <p>&nbsp;</p>
-            <p>Mengetahui, Kepala Sekolah</p>
-            <div class="h-16"></div>
-            <p class="font-bold underline">${s.kepsek}</p>
-            <p>NIP. ${s.nipKepsek || '-'}</p>
           </div>
           <div>
             <p>${s.kotaRapor}, ${s.tanggalRapor}</p>
@@ -1126,7 +1119,13 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
             <p>NIP. ${s.nipWali || '-'}</p>
           </div>
         </div>
-      </div>`;
+        <div class="text-center mt-6 text-[11px]">
+          <p>Mengetahui,</p>
+          <p>Kepala Sekolah</p>
+          <div class="h-16"></div>
+          <p class="font-bold underline">${s.kepsek}</p>
+          <p>NIP. ${s.nipKepsek || '-'}</p>
+        </div>
     }
 
     // STUDENTS & SCHOOL
