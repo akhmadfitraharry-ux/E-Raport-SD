@@ -118,8 +118,8 @@
         </button>
 
         <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-          <span id="supabaseStatusBadge" class="inline-flex items-center gap-1.5 text-amber-600 font-medium">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Belum terkonfigurasi
+          <span id="supabaseStatusBadge" class="inline-flex items-center gap-1.5 text-emerald-600 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Cloud Supabase Siap
           </span>
           <button onclick="openSupabaseModal()" class="text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1">
             <i class="fa-solid fa-database"></i> Pengaturan Koneksi Supabase & SQL
@@ -424,12 +424,12 @@
             <input type="url" id="sbUrlInput" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Anon Public Key</label>
-            <input type="text" id="sbKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Publishable / Anon Key</label>
+            <input type="text" id="sbKeyInput" placeholder="sb_publishable_... atau eyJhbGciOi..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div class="flex items-center gap-2">
             <button onclick="saveSupabaseConfig()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition">Simpan Koneksi</button>
-            <button onclick="clearSupabaseConfig()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Hapus Koneksi</button>
+            <button onclick="clearSupabaseConfig()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Reset ke Default</button>
           </div>
         </div>
 
@@ -465,6 +465,12 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
   <script>
     const LS_SB_CONFIG = 'eraport_sd_supabase_cfg';
     const LS_DEMO_DATA = 'eraport_sd_demo_data_v1';
+
+    // Default Kredensial Supabase kamu (sudah tertanam langsung)
+    const DEFAULT_SB_CONFIG = {
+      url: 'https://xywqjlahxaaeszdsalbh.supabase.co',
+      key: 'sb_publishable_4VmaFHjDN4CW6DzuX6brnA_YpN3dXNr'
+    };
 
     let supabaseClient = null;
     let currentUser = null;
@@ -520,8 +526,11 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
 
     function getSbConfig() {
       try {
-        return JSON.parse(localStorage.getItem(LS_SB_CONFIG) || 'null');
-      } catch { return null; }
+        const saved = JSON.parse(localStorage.getItem(LS_SB_CONFIG) || 'null');
+        return (saved && saved.url && saved.key) ? saved : DEFAULT_SB_CONFIG;
+      } catch {
+        return DEFAULT_SB_CONFIG;
+      }
     }
 
     function initSupabaseFromStorage() {
@@ -568,7 +577,7 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
     function saveSupabaseConfig() {
       const url = document.getElementById('sbUrlInput').value.trim();
       const key = document.getElementById('sbKeyInput').value.trim();
-      if (!url || !key) return showToast('URL dan Anon Key wajib diisi!', 'error');
+      if (!url || !key) return showToast('URL dan Key wajib diisi!', 'error');
       localStorage.setItem(LS_SB_CONFIG, JSON.stringify({ url, key }));
       initSupabaseFromStorage();
       closeSupabaseModal();
@@ -577,11 +586,8 @@ CREATE POLICY "Guru hanya bisa akses datanya sendiri"
 
     function clearSupabaseConfig() {
       localStorage.removeItem(LS_SB_CONFIG);
-      supabaseClient = null;
-      document.getElementById('sbUrlInput').value = '';
-      document.getElementById('sbKeyInput').value = '';
       initSupabaseFromStorage();
-      showToast('Koneksi Supabase dihapus.', 'info');
+      showToast('Koneksi dikembalikan ke default project.', 'info');
     }
 
     function copySqlScript() {
